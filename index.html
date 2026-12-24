@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#030711">
+  <meta name="description" content="COSMALYTH — Explore planets, investigate gravity and discover the science of the universe.">
+  <title>COSMALYTH — Cosmic Science & Discovery</title>
+  <link rel="stylesheet" href="./style.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-symbol">◉</span>
+        <div>
+          <div class="brand-name">COSMALYTH</div>
+          <div class="brand-subtitle">COSMIC SCIENCE & DISCOVERY</div>
+        </div>
+      </div>
+
+      <div class="system-status">
+        <span class="status-dot"></span>
+        SOLAR SYSTEM ONLINE
+      </div>
+
+      <button id="menu-button" class="icon-button" aria-label="Open menu">☰</button>
+    </header>
+
+    <main id="universe">
+      <div id="scene"></div>
+
+      <div class="intro-overlay" id="intro">
+        <div class="intro-kicker">AN INTERACTIVE COSMIC EXPERIENCE</div>
+        <h1>Beyond the<br><span>known.</span></h1>
+        <p>Explore planetary systems. Investigate gravity.<br>Discover the physics of the universe.</p>
+        <button id="enter-button" class="primary-button">ENTER EXPLORATION <span>↗</span></button>
+        <div class="intro-footnote">NO ACCOUNTS · NO REGISTRATION · JUST DISCOVERY</div>
+      </div>
+
+      <div class="scene-vignette"></div>
+
+      <div class="scene-label" id="scene-label">
+        <span class="small-label">CURRENT VIEW</span>
+        <strong>SOLAR SYSTEM</strong>
+      </div>
+
+      <div class="coordinates" id="coordinates">
+        COSMIC EXPLORATION MODE
+      </div>
+
+      <section class="planet-panel glass-panel hidden" id="planet-panel">
+        <button class="panel-close" id="close-planet" aria-label="Close">×</button>
+        <div class="small-label">PLANETARY ANALYSIS</div>
+        <h2 id="planet-name">EARTH</h2>
+        <p id="planet-description"></p>
+        <div class="stat-grid" id="planet-stats"></div>
+        <div class="feature-area">
+          <div class="small-label">FEATURES TO DISCOVER</div>
+          <div id="planet-features"></div>
+        </div>
+        <button class="secondary-button" id="return-system">← RETURN TO SOLAR SYSTEM</button>
+      </section>
+
+      <section class="control-panel glass-panel" id="control-panel">
+        <div class="panel-heading">
+          <div>
+            <div class="small-label">SIMULATION CONTROL</div>
+            <strong>UNIVERSE TIME</strong>
+          </div>
+          <span class="live-indicator">LIVE</span>
+        </div>
+
+        <div class="time-controls">
+          <button id="pause-button" class="control-button">Ⅱ</button>
+          <button class="speed-button active" data-speed="1">1×</button>
+          <button class="speed-button" data-speed="5">5×</button>
+          <button class="speed-button" data-speed="20">20×</button>
+          <button class="speed-button" data-speed="100">100×</button>
+        </div>
+
+        <div class="control-hint">DRAG TO ROTATE · SCROLL OR PINCH TO ZOOM</div>
+      </section>
+
+      <nav class="bottom-nav glass-panel" id="bottom-nav">
+        <button class="nav-button active" data-view="system">
+          <span>◎</span><small>SYSTEM</small>
+        </button>
+        <button class="nav-button" data-view="explorer">
+          <span>◉</span><small>EXPLORE</small>
+        </button>
+        <button class="nav-button" data-view="laboratory">
+          <span>⌬</span><small>PHYSICS LAB</small>
+        </button>
+        <button class="nav-button" data-view="missions">
+          <span>◇</span><small>MISSIONS</small>
+        </button>
+      </nav>
+
+      <section class="tool-panel glass-panel hidden" id="lab-panel">
+        <button class="panel-close" data-close-panel="lab-panel">×</button>
+        <div class="small-label">COSMIC PHYSICS DIVISION</div>
+        <h2>Gravity laboratory</h2>
+        <p class="panel-description">Change physical parameters and observe how the system responds.</p>
+
+        <label class="range-label">
+          <span>STAR MASS</span>
+          <strong id="star-mass-value">1.00×</strong>
+        </label>
+        <input id="star-mass" type="range" min="0.25" max="3" step="0.05" value="1">
+
+        <label class="range-label">
+          <span>GRAVITY STRENGTH</span>
+          <strong id="gravity-value">1.00×</strong>
+        </label>
+        <input id="gravity-strength" type="range" min="0.25" max="3" step="0.05" value="1">
+
+        <label class="range-label">
+          <span>STAR BRIGHTNESS</span>
+          <strong id="brightness-value">1.00×</strong>
+        </label>
+        <input id="star-brightness" type="range" min="0.1" max="3" step="0.05" value="1">
+
+        <label class="range-label">
+          <span>SELECTED PLANET MASS</span>
+          <strong id="planet-mass-value">1.00×</strong>
+        </label>
+        <input id="planet-mass" type="range" min="0.1" max="10" step="0.1" value="1">
+
+        <div class="science-note" id="physics-explanation">
+          Increasing the star's mass changes the gravitational attraction and orbital periods.
+        </div>
+        <button id="reset-physics" class="secondary-button full-width">RESET TO REAL SOLAR SYSTEM</button>
+      </section>
+
+      <section class="tool-panel glass-panel hidden" id="missions-panel">
+        <button class="panel-close" data-close-panel="missions-panel">×</button>
+        <div class="small-label">SCIENTIFIC DISCOVERY PROGRAM</div>
+        <h2>Discovery missions</h2>
+        <div id="mission-list"></div>
+      </section>
+
+      <section class="tool-panel glass-panel hidden" id="explorer-panel">
+        <button class="panel-close" data-close-panel="explorer-panel">×</button>
+        <div class="small-label">PLANETARY DATABASE</div>
+        <h2>Select a world</h2>
+        <div id="planet-list" class="planet-list"></div>
+      </section>
+
+      <div class="ad-slot ad-slot-bottom" id="ad-slot-bottom">
+        ADVERTISEMENT SPACE — RESERVED
+      </div>
+
+      <div class="notification" id="notification" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
