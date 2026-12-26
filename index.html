@@ -3,167 +3,130 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#030711">
-  <meta name="description" content="COSMALYTH — Explore planets, investigate gravity and discover the science of the universe.">
-  <title>COSMALYTH — Cosmic Science & Discovery</title>
-  <link rel="stylesheet" href="./style.css">
-
+  <meta name="theme-color" content="#050713">
+  <title>COSMIC — 3D Space Explorer</title>
+  <link rel="stylesheet" href="styles.css">
   <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.161.0/examples/jsm/"
+      }
     }
-  }
   </script>
 </head>
-
 <body>
   <div id="app">
     <header class="topbar">
       <div class="brand">
-        <span class="brand-symbol">◉</span>
+        <span class="brand-icon">✦</span>
         <div>
-          <div class="brand-name">COSMALYTH</div>
-          <div class="brand-subtitle">COSMIC SCIENCE & DISCOVERY</div>
+          <h1>COSMIC</h1>
+          <small>SPACE EXPLORATION PROGRAM</small>
         </div>
       </div>
-
-      <div class="system-status">
-        <span class="status-dot"></span>
-        SOLAR SYSTEM ONLINE
+      <div class="top-status">
+        <span class="live-dot"></span>
+        SIMULATION ONLINE
       </div>
-
-      <button id="menu-button" class="icon-button" aria-label="Open menu">☰</button>
+      <button id="resetAll" class="small-button">RESET SYSTEM</button>
     </header>
 
-    <main id="universe">
-      <div id="scene"></div>
+    <main class="layout">
+      <section class="universe-panel">
+        <div id="space"></div>
 
-      <div class="intro-overlay" id="intro">
-        <div class="intro-kicker">AN INTERACTIVE COSMIC EXPERIENCE</div>
-        <h1>Beyond the<br><span>known.</span></h1>
-        <p>Explore planetary systems. Investigate gravity.<br>Discover the physics of the universe.</p>
-        <button id="enter-button" class="primary-button">ENTER EXPLORATION <span>↗</span></button>
-        <div class="intro-footnote">NO ACCOUNTS · NO REGISTRATION · JUST DISCOVERY</div>
-      </div>
-
-      <div class="scene-vignette"></div>
-
-      <div class="scene-label" id="scene-label">
-        <span class="small-label">CURRENT VIEW</span>
-        <strong>SOLAR SYSTEM</strong>
-      </div>
-
-      <div class="coordinates" id="coordinates">
-        COSMIC EXPLORATION MODE
-      </div>
-
-      <section class="planet-panel glass-panel hidden" id="planet-panel">
-        <button class="panel-close" id="close-planet" aria-label="Close">×</button>
-        <div class="small-label">PLANETARY ANALYSIS</div>
-        <h2 id="planet-name">EARTH</h2>
-        <p id="planet-description"></p>
-        <div class="stat-grid" id="planet-stats"></div>
-        <div class="feature-area">
-          <div class="small-label">FEATURES TO DISCOVER</div>
-          <div id="planet-features"></div>
+        <div class="scene-heading">
+          <span class="eyebrow">DEEP SPACE / SOLAR SYSTEM</span>
+          <h2>Explore the unknown.</h2>
+          <p>Drag to rotate · Scroll to zoom · Select a planet to investigate</p>
         </div>
-        <button class="secondary-button" id="return-system">← RETURN TO SOLAR SYSTEM</button>
+
+        <div class="scene-controls">
+          <button id="focusSun">◎ SUN</button>
+          <button id="focusSystem">✧ FULL SYSTEM</button>
+          <button id="toggleOrbits" class="active">ORBIT PATHS</button>
+          <button id="pauseSimulation">Ⅱ PAUSE</button>
+        </div>
+
+        <div class="time-panel">
+          <span>SIMULATION SPEED</span>
+          <strong id="speedLabel">1.0×</strong>
+          <input id="speed" type="range" min="0" max="20" step="0.5" value="1">
+          <div class="range-labels"><span>Paused</span><span>20×</span></div>
+          <small>Elapsed simulation time: <b id="elapsed">0.00 years</b></small>
+        </div>
+
+        <div class="planet-picker" id="planetPicker"></div>
       </section>
 
-      <section class="control-panel glass-panel" id="control-panel">
-        <div class="panel-heading">
-          <div>
-            <div class="small-label">SIMULATION CONTROL</div>
-            <strong>UNIVERSE TIME</strong>
+      <aside class="sidebar">
+        <section class="panel welcome-panel">
+          <span class="eyebrow">MISSION CONTROL</span>
+          <h2>Your universe awaits.</h2>
+          <p>Explore planets, investigate cosmic phenomena and experiment with gravity. Your discoveries are waiting.</p>
+          <div class="stats">
+            <div><strong id="discoveryCount">0</strong><span>DISCOVERIES</span></div>
+            <div><strong id="missionCount">0/8</strong><span>MISSIONS</span></div>
           </div>
-          <span class="live-indicator">LIVE</span>
-        </div>
+        </section>
 
-        <div class="time-controls">
-          <button id="pause-button" class="control-button">Ⅱ</button>
-          <button class="speed-button active" data-speed="1">1×</button>
-          <button class="speed-button" data-speed="5">5×</button>
-          <button class="speed-button" data-speed="20">20×</button>
-        </div>
+        <section class="panel planet-panel">
+          <div class="panel-heading">
+            <span class="eyebrow">PLANET DATABASE</span>
+            <span class="tag" id="planetType">STAR</span>
+          </div>
+          <h2 id="planetName">The Sun</h2>
+          <p id="planetIntro">The star at the centre of our Solar System.</p>
+          <div class="planet-facts" id="planetFacts"></div>
+          <div class="fact-highlight">
+            <span>✦ DID YOU KNOW?</span>
+            <p id="planetFunFact">The Sun contains almost all the mass in the Solar System.</p>
+          </div>
+          <div class="planet-description" id="planetDescription"></div>
+          <div class="moon-info" id="moonInfo"></div>
+          <button id="discoverButton" class="primary-button">MARK AS DISCOVERED ✦</button>
+        </section>
 
-        <div class="control-hint">DRAG TO ROTATE · SCROLL OR PINCH TO ZOOM</div>
-      </section>
+        <section class="panel physics-panel">
+          <span class="eyebrow">ASTROPHYSICS LAB</span>
+          <h2>Rewrite the laws of your universe.</h2>
+          <p class="muted">Change the star's properties and watch the orbital paths respond.</p>
 
-      <nav class="bottom-nav glass-panel" id="bottom-nav">
-        <button class="nav-button active" data-view="system">
-          <span>◎</span><small>SYSTEM</small>
-        </button>
-        <button class="nav-button" data-view="explorer">
-          <span>◉</span><small>EXPLORE</small>
-        </button>
-        <button class="nav-button" data-view="laboratory">
-          <span>⌬</span><small>PHYSICS LAB</small>
-        </button>
-        <button class="nav-button" data-view="missions">
-          <span>◇</span><small>MISSIONS</small>
-        </button>
-      </nav>
+          <label for="sunMass">SUN MASS <strong id="massValue">1.00×</strong></label>
+          <input id="sunMass" type="range" min="0.2" max="5" step="0.05" value="1">
+          <div class="range-labels"><span>0.2×</span><span>5×</span></div>
 
-      <section class="tool-panel glass-panel hidden" id="lab-panel">
-        <button class="panel-close" data-close-panel="lab-panel">×</button>
-        <div class="small-label">COSMIC PHYSICS DIVISION</div>
-        <h2>Gravity laboratory</h2>
-        <p class="panel-description">Change physical parameters and observe how the system responds.</p>
+          <label for="gravity">GRAVITY MULTIPLIER <strong id="gravityValue">1.00×</strong></label>
+          <input id="gravity" type="range" min="0.2" max="4" step="0.05" value="1">
+          <div class="range-labels"><span>0.2×</span><span>4×</span></div>
 
-        <label class="range-label">
-          <span>STAR MASS</span>
-          <strong id="star-mass-value">1.00×</strong>
-        </label>
-        <input id="star-mass" type="range" min="0.25" max="3" step="0.05" value="1">
+          <label for="sunRadius">SUN RADIUS <strong id="radiusValue">1×</strong></label>
+          <input id="sunRadius" type="range" min="1" max="150" step="1" value="1">
+          <div class="range-labels"><span>1 solar radius</span><span>150 solar radii</span></div>
 
-        <label class="range-label">
-          <span>GRAVITY STRENGTH</span>
-          <strong id="gravity-value">1.00×</strong>
-        </label>
-        <input id="gravity-strength" type="range" min="0.25" max="3" step="0.05" value="1">
+          <div class="experiment-result" id="experimentResult">
+            Your Solar System is currently using the standard settings.
+          </div>
+          <button id="resetPhysics" class="secondary-button">RESET PHYSICS</button>
+        </section>
 
-        <label class="range-label">
-          <span>STAR BRIGHTNESS</span>
-          <strong id="brightness-value">1.00×</strong>
-        </label>
-        <input id="star-brightness" type="range" min="0.1" max="3" step="0.05" value="1">
+        <section class="panel mission-panel">
+          <span class="eyebrow">EXPLORATION PROGRAM</span>
+          <h2>Mission objectives</h2>
+          <div id="missionList"></div>
+        </section>
 
-        <label class="range-label">
-          <span>SELECTED PLANET MASS</span>
-          <strong id="planet-mass-value">1.00×</strong>
-        </label>
-        <input id="planet-mass" type="range" min="0.1" max="10" step="0.1" value="1">
-
-        <div class="science-note" id="physics-explanation">
-          Increasing the star's mass changes the gravitational attraction and orbital periods.
-        </div>
-        <button id="reset-physics" class="secondary-button full-width">RESET TO REAL SOLAR SYSTEM</button>
-      </section>
-
-      <section class="tool-panel glass-panel hidden" id="missions-panel">
-        <button class="panel-close" data-close-panel="missions-panel">×</button>
-        <div class="small-label">SCIENTIFIC DISCOVERY PROGRAM</div>
-        <h2>Discovery missions</h2>
-        <div id="mission-list"></div>
-      </section>
-
-      <section class="tool-panel glass-panel hidden" id="explorer-panel">
-        <button class="panel-close" data-close-panel="explorer-panel">×</button>
-        <div class="small-label">PLANETARY DATABASE</div>
-        <h2>Select a world</h2>
-        <div id="planet-list" class="planet-list"></div>
-      </section>
-
-      <div class="ad-slot ad-slot-bottom" id="ad-slot-bottom">
-        ADVERTISEMENT SPACE — RESERVED
-      </div>
-
-      <div class="notification" id="notification" aria-live="polite"></div>
+        <section class="panel">
+          <span class="eyebrow">COSMIC KNOWLEDGE</span>
+          <h2>Quick cosmic facts</h2>
+          <div id="knowledgeFeed" class="knowledge-feed"></div>
+        </section>
+      </aside>
     </main>
+    <footer>AN EDUCATIONAL SPACE SIMULATION · ORIGINAL GAME CONTENT · NOT A PRECISION ASTRONOMICAL EPHEMERIS</footer>
   </div>
 
-  <script type="module" src="./main.js"></script>
+  <script type="module" src="main.js"></script>
 </body>
 </html>
