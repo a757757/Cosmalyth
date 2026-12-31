@@ -179,5 +179,28 @@ export const exoplanetSystems = {
     })),
 
     note: "The planet sizes are based on transit-radius estimates. Their visible surface details are not known."
+  },
+
+  cancri: {
+    id: "cancri",
+    name: "55 Cancri",
+    subtitle: "A five-planet system around a Sun-like star",
+    distance: "About 41 light-years",
+    star: {
+      name: "55 Cancri A",
+      mass: 0.91,
+      radius: 0.94,
+      color: 0xffd49a,
+      size: 2.35,
+      temperature: "About 5,200 K"
+    },
+    planets: [
+      { id:"55cnc-e", name:"55 Cancri e", type:"CONFIRMED SUPER-EARTH", distance:0.0154, period:0.7365, size:0.28, color:0xb98c72, inclination:0, diameter:"About 1.9 Earth radii", mass:"About 8 Earth masses", gravity:"Estimated; composition uncertain", temperature:"Extremely hot; dayside may be molten", atmosphere:"Possible atmosphere; uncertain", moons:"Unknown", rings:"Unknown", rotation:"Unknown", intro:"A scorching super-Earth in an exceptionally tight orbit.", description:"55 Cancri e is a hot super-Earth orbiting extremely close to its star. Its dayside is intensely heated; observations have investigated its atmosphere and possible lava-rich surface conditions. It is not an Earth twin.", fact:"Its year lasts less than 18 hours.", history:"Detected by radial-velocity observations and later studied in transit and infrared observations.", moonsText:"No moon has been confirmed." },
+      { id:"55cnc-b", name:"55 Cancri b", type:"CONFIRMED GAS GIANT", distance:0.115, period:14.65, size:0.48, color:0xd6b18c, inclination:0, diameter:"Gas giant; radius uncertain", mass:"About 0.8 Jupiter masses", gravity:"Unknown", temperature:"Hot; atmosphere not directly mapped", atmosphere:"Hydrogen-rich expected", moons:"Unknown", rings:"Unknown", rotation:"Unknown", intro:"A hot Jupiter-mass planet close to its star.", description:"55 Cancri b is a giant planet on a close orbit. Its measured minimum mass and orbital period are known far better than its atmospheric appearance.", fact:"It completes an orbit in about two weeks.", history:"One of the early exoplanets found around a Sun-like star.", moonsText:"No moon has been confirmed." },
+      { id:"55cnc-c", name:"55 Cancri c", type:"CONFIRMED GAS GIANT", distance:0.24, period:44.3, size:0.44, color:0x9d9b91, inclination:0, diameter:"Unknown", mass:"About 0.17 Jupiter masses", gravity:"Unknown", temperature:"Unknown", atmosphere:"Unknown", moons:"Unknown", rings:"Unknown", rotation:"Unknown", intro:"A giant planet on a wider orbit than 55 Cancri b.", description:"The planet's orbit and minimum mass are constrained by radial-velocity measurements. Its radius, clouds and surface appearance are not known.", fact:"Its orbit takes roughly 44 Earth days.", history:"Detected through precision measurements of the star's motion.", moonsText:"No moon has been confirmed." },
+      { id:"55cnc-f", name:"55 Cancri f", type:"CONFIRMED GAS GIANT", distance:0.78, period:260, size:0.43, color:0x8d9d9a, inclination:0, diameter:"Unknown", mass:"About 0.14 Jupiter masses", gravity:"Unknown", temperature:"Unknown", atmosphere:"Unknown", moons:"Unknown", rings:"Unknown", rotation:"Unknown", intro:"A giant planet in the outer part of the compact inner system.", description:"55 Cancri f is a confirmed planet with a period of roughly 260 days. Its physical appearance and atmospheric properties remain poorly constrained.", fact:"It takes most of an Earth year to orbit its star.", history:"Identified in the multi-planet radial-velocity system.", moonsText:"No moon has been confirmed." },
+      { id:"55cnc-d", name:"55 Cancri d", type:"CONFIRMED GAS GIANT", distance:5.77, period:5207, size:0.52, color:0xb5a18b, inclination:0, diameter:"Unknown", mass:"About 3.8 Jupiter masses", gravity:"Unknown", temperature:"Cold compared with inner planets", atmosphere:"Unknown", moons:"Unknown", rings:"Unknown", rotation:"Unknown", intro:"A massive giant planet on a distant orbit.", description:"55 Cancri d is a massive planet far from its star compared with the other known planets in this system. Its orbital period is measured in many Earth years.", fact:"Its year lasts about 14 Earth years.", history:"Part of one of the best-known nearby multi-planet systems.", moonsText:"No moon has been confirmed." }
+    ],
+    note:"55 Cancri is a real multi-planet system. Orbital paths are shown with compressed display distances; planet sizes and surface colours are illustrative, not direct images."
   }
 };
