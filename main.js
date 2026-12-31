@@ -352,7 +352,7 @@ function makeGlowTexture() {
 }
 
 function getStarType(key) {
-  if (key === "solar") return "sun";
+  if (key === "solar" || key === "cancri") return "sun";
   if (key === "trappist") return "ultracool";
   if (key === "kepler") return "orange";
   return "red";
@@ -1032,7 +1032,7 @@ function buildSystem(key) {
   currentSystem = key;
   selected = "star";
   elapsed = 0;
-  speed = key === "solar" ? 1 : 0.08;
+  speed = key === "solar" ? 1 : 0.1;
   if ($("speed")) $("speed").value = speed;
 
   activePlanets = data.planets;
