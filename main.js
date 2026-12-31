@@ -26,7 +26,7 @@ const renderer = new THREE.WebGLRenderer({
   powerPreference: "high-performance"
 });
 
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.35 : 1.7));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.25;
@@ -34,9 +34,21 @@ space.appendChild(renderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.055;
+controls.dampingFactor = 0.075;
+controls.enableRotate = true;
+controls.enableZoom = true;
+controls.enablePan = false;
+controls.rotateSpeed = 0.82;
+controls.zoomSpeed = 0.9;
 controls.minDistance = 2;
 controls.maxDistance = 2500;
+// One finger rotates; two fingers zoom/pan. Mouse drag also rotates.
+controls.touches.ONE = THREE.TOUCH.ROTATE;
+controls.touches.TWO = THREE.TOUCH.DOLLY_PAN;
+renderer.domElement.style.touchAction = "none";
+renderer.domElement.style.cursor = "grab";
+renderer.domElement.addEventListener("pointerdown", () => { renderer.domElement.style.cursor = "grabbing"; });
+window.addEventListener("pointerup", () => { renderer.domElement.style.cursor = "grab"; });
 
 scene.add(new THREE.AmbientLight(0x71809e, 0.55));
 
@@ -639,7 +651,9 @@ function updatePlanetPanel(id) {
         "Cool red dwarf"],
       ["TEMPERATURE", star.temperature || "Unknown"],
       ["MASS", star.mass ? `${star.mass} solar masses` : "Unknown"],
-      ["RADIUS", star.radius ? `${star.radius} solar radii` : "Unknown"]
+      ["RADIUS", star.radius ? `${star.radius} solar radii` : "Unknown"],
+      ["SYSTEM SIZE", `${data.planets.length} planets`],
+      ["DISTANCE", data.distance]
     ];
 
     const factsNode = $("planetFacts");
@@ -687,7 +701,9 @@ function updatePlanetPanel(id) {
       : "Unknown"],
     ["ATMOSPHERE", planet.atmosphere || "Unknown"],
     ["MOONS", planet.moons || "Unknown"],
-    ["RINGS", planet.rings || "Unknown"]
+    ["RINGS", planet.rings || "Unknown"],
+    ["ROTATION", planet.rotation || "Unknown"],
+    ["ORBITAL DISTANCE", planet.distance ? `${planet.distance} AU` : "Unknown"]
   ];
 
   const factsNode = $("planetFacts");
@@ -747,7 +763,11 @@ function renderKnowledge(data, planet) {
         {
           title: "SCIENTIFIC CAUTION",
           text: "Planet colours, surface textures, sizes and orbital spacing are illustrative, not photographs or scale-accurate representations."
-        }
+        },
+        ...cosmicFacts.slice(0, 5).map((text, index) => ({
+          title: `UNIVERSE FACT ${String(index + 1).padStart(2, "0")}`,
+          text
+        }))
       ];
 
   items.forEach(item => {
@@ -1142,30 +1162,32 @@ if ($("focusSystem")) {
 // PLANET CLICK
 // ======================================================
 
+// Select only after a tap/click. A drag over a planet must remain a camera drag.
+let pressOrigin = null;
 renderer.domElement.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  pressOrigin = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+});
+renderer.domElement.addEventListener("pointerup", event => {
+  if (!pressOrigin || pressOrigin.pointerId !== event.pointerId) return;
+  const moved = Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y);
+  pressOrigin = null;
+  if (moved > 9) return;
   const rect = renderer.domElement.getBoundingClientRect();
-
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-
   raycaster.setFromCamera(pointer, camera);
-
-  const hits = raycaster.intersectObjects(
-    Object.values(planetMeshes),
-    false
-  );
-
-  if (hits.length) {
-    selectPlanet(hits[0].object.userData.planetId);
-  }
+  const hits = raycaster.intersectObjects(Object.values(planetMeshes), false);
+  if (hits.length) selectPlanet(hits[0].object.userData.planetId);
 });
+renderer.domElement.addEventListener("pointercancel", () => { pressOrigin = null; });
 
 // ======================================================
 // BACKGROUND STARS
 // ======================================================
 
 function createBackgroundStars() {
-  const count = 4500;
+  const count = 6500;
   const positions = new Float32Array(count * 3);
   const colours = new Float32Array(count * 3);
   const random = seededRandom(2026);
