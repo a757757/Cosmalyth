@@ -39,7 +39,7 @@
         <div class="scene-heading">
           <span class="eyebrow">DEEP SPACE / SOLAR SYSTEM</span>
           <h2>Explore the unknown.</h2>
-          <p>One finger: rotate · Pinch: zoom · Tap a world to investigate</p>
+          <p>Drag to orbit · Pinch to zoom · Grab a planet to move it</p>
         </div>
 
         <div class="scene-controls">
@@ -49,13 +49,15 @@
           <button id="pauseSimulation">Ⅱ PAUSE</button>
         </div>
 
-        <div class="time-panel">
-          <span>SIMULATION SPEED</span>
-          <strong id="speedLabel">1.0×</strong>
-          <input id="speed" type="range" min="0" max="20" step="0.5" value="1">
-          <div class="range-labels"><span>Paused</span><span>20×</span></div>
-          <small>Elapsed simulation time: <b id="elapsed">0.00 years</b></small>
-        </div>
+        <details class="speed-dock" id="speedDock">
+          <summary><span class="speed-dot"></span><span>TIME WARP</span><strong id="speedLabel">1.0×</strong></summary>
+          <div class="speed-popover">
+            <label for="speed">SIMULATION SPEED</label>
+            <input id="speed" type="range" min="0" max="20" step="0.1" value="1">
+            <div class="range-labels"><span>Paused</span><span>20×</span></div>
+            <small>Elapsed: <b id="elapsed">0.00 years</b></small>
+          </div>
+        </details>
 
         <div class="planet-picker" id="planetPicker"></div>
       </section>
@@ -64,7 +66,7 @@
         <section class="panel welcome-panel">
           <span class="eyebrow">MISSION CONTROL</span>
           <h2>Your universe awaits.</h2>
-          <p>Explore planets, investigate cosmic phenomena and experiment with gravity. Your discoveries are waiting.</p>
+          <p>Fly between real planetary systems, grab worlds, reshape orbits and uncover the physics behind what you see.</p>
           <div class="stats">
             <div><strong id="discoveryCount">0</strong><span>DISCOVERIES</span></div>
             <div><strong id="missionCount">0/8</strong><span>MISSIONS</span></div>
@@ -133,7 +135,7 @@
         </section>
       </aside>
     </main>
-    <footer>AN EDUCATIONAL SPACE SIMULATION · ORIGINAL GAME CONTENT · NOT A PRECISION ASTRONOMICAL EPHEMERIS</footer>
+    <footer>A HANDS-ON EXOPLANET SANDBOX · ORBITAL DISTANCES COMPRESSED FOR VIEWING · NOT AN EPHEMERIS</footer>
   </div>
 
   <script type="module" src="main.js"></script>
