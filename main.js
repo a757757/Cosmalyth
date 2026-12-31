@@ -503,6 +503,23 @@ function createPlanet(planet, index) {
   sphere.userData.planetId = planet.id;
   group.add(sphere);
 
+  // Subtle atmospheric rim gives each world depth without pretending to be
+  // a photograph. Gas/ice giants receive a slightly stronger atmospheric edge.
+  if (!/mercury/i.test(planet.id)) {
+    const atmosphere = new THREE.Mesh(
+      new THREE.SphereGeometry(size * 1.055, 40, 40),
+      new THREE.MeshBasicMaterial({
+        color: planet.color || 0x8bbcff,
+        transparent: true,
+        opacity: /giant/i.test(planet.type || "") ? 0.12 : 0.075,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    group.add(atmosphere);
+  }
+
   if (planet.id === "saturn") {
     const ring = new THREE.Mesh(
       new THREE.RingGeometry(size * 1.45, size * 2.7, 120),
@@ -1219,6 +1236,40 @@ function createBackgroundStars() {
   });
 
   scene.add(new THREE.Points(geometry, material));
+
+  // Distant, soft nebulae add depth while keeping the planets readable.
+  function nebulaTexture(inner, outer) {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    const ctx = canvas.getContext("2d");
+    const gradient = ctx.createRadialGradient(128, 128, 8, 128, 128, 128);
+    gradient.addColorStop(0, inner);
+    gradient.addColorStop(0.48, outer);
+    gradient.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 256, 256);
+    return new THREE.CanvasTexture(canvas);
+  }
+
+  const nebulae = [
+    { x: -420, y: 190, z: -620, colour: 0x6376ff, inner: "rgba(110,125,255,0.22)", outer: "rgba(70,45,180,0.08)", scale: 620 },
+    { x: 510, y: -260, z: -760, colour: 0xb16cff, inner: "rgba(190,105,255,0.18)", outer: "rgba(90,45,160,0.07)", scale: 760 },
+    { x: 120, y: 430, z: 820, colour: 0x43b9dc, inner: "rgba(75,205,240,0.12)", outer: "rgba(40,90,180,0.05)", scale: 540 }
+  ];
+
+  nebulae.forEach(item => {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: nebulaTexture(item.inner, item.outer),
+      color: item.colour,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    }));
+    sprite.position.set(item.x, item.y, item.z);
+    sprite.scale.set(item.scale, item.scale * 0.72, 1);
+    scene.add(sprite);
+  });
 }
 
 createBackgroundStars();
