@@ -927,3 +927,12 @@ footer {
  .scene-heading{max-width:calc(100% - 28px)}
  .speed-popover{bottom:45px}
 }
+
+/* System navigation rail and visual polish */
+.universe-panel{position:relative;min-height:620px}
+#cosmalyth-system-switcher{position:absolute!important;z-index:30!important;top:118px!important;left:16px!important;right:16px!important;bottom:auto!important;display:flex!important;flex-wrap:nowrap!important;gap:8px!important;max-width:none!important;width:auto!important;overflow-x:auto!important;overflow-y:hidden!important;padding:9px!important;border:1px solid rgba(135,174,235,.22)!important;border-radius:16px!important;background:rgba(3,8,22,.78)!important;backdrop-filter:blur(16px)!important;scrollbar-width:thin;scrollbar-color:rgba(120,170,240,.35) transparent}
+#cosmalyth-system-switcher button{flex:0 0 auto!important;white-space:nowrap!important;padding:10px 14px!important;border-radius:11px!important;font:600 10px Orbitron,sans-serif!important;letter-spacing:.35px!important;transition:transform .18s ease,background .18s ease,border-color .18s ease!important}
+#cosmalyth-system-switcher button:active{transform:scale(.96)}
+#cosmalyth-system-switcher button:hover{border-color:rgba(83,211,255,.8)!important;background:rgba(39,104,160,.42)!important}
+.scene-heading{z-index:12}.scene-controls{z-index:14}.planet-picker{z-index:16}.speed-dock{z-index:18}
+@media(max-width:560px){.universe-panel{min-height:580px}#cosmalyth-system-switcher{top:112px!important;left:8px!important;right:8px!important;padding:7px!important}#cosmalyth-system-switcher button{font-size:9px!important;padding:9px 11px!important}}
