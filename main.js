@@ -90,7 +90,10 @@ const SYSTEM_NAMES = {
   proxima: "PROXIMA CENTAURI",
   trappist: "TRAPPIST-1",
   kepler: "KEPLER-186",
-  cancri: "55 CANCRI"
+  cancri: "55 CANCRI",
+  kepler90: "KEPLER-90",
+  hd10180: "HD 10180",
+  lhs1140: "LHS 1140"
 };
 
 const SYSTEM_DISPLAY = {
@@ -98,7 +101,10 @@ const SYSTEM_DISPLAY = {
   proxima: 300,
   trappist: 240,
   kepler: 220,
-  cancri: 75
+  cancri: 75,
+  kepler90: 180,
+  hd10180: 260,
+  lhs1140: 90
 };
 
 // ======================================================
@@ -864,7 +870,10 @@ function buildSystemSelector() {
     proxima: "🔴 Proxima",
     trappist: "✦ TRAPPIST-1",
     kepler: "✧ Kepler-186",
-    cancri: "✦ 55 Cancri"
+    cancri: "✦ 55 Cancri",
+    kepler90: "✧ Kepler-90 · 8 planets",
+    hd10180: "✦ HD 10180 · 6 planets",
+    lhs1140: "◉ LHS 1140"
   }).forEach(([key, label]) => {
     const button = document.createElement("button");
     button.textContent = label;
