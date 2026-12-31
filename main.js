@@ -89,14 +89,16 @@ const SYSTEM_NAMES = {
   solar: "SOLAR SYSTEM",
   proxima: "PROXIMA CENTAURI",
   trappist: "TRAPPIST-1",
-  kepler: "KEPLER-186"
+  kepler: "KEPLER-186",
+  cancri: "55 CANCRI"
 };
 
 const SYSTEM_DISPLAY = {
   solar: 12,
   proxima: 300,
   trappist: 240,
-  kepler: 220
+  kepler: 220,
+  cancri: 75
 };
 
 // ======================================================
@@ -406,7 +408,7 @@ function createStar(starData, key) {
   group.add(glow);
 
   // Star-specific surrounding rings
-  const ringCount = key === "solar" ? 3 : key === "trappist" ? 2 : 1;
+  const ringCount = 0;
   const rings = [];
 
   for (let i = 0; i < ringCount; i++) {
@@ -665,7 +667,7 @@ function updatePlanetPanel(id) {
         currentSystem === "solar" ? "G-type main sequence" :
         currentSystem === "proxima" ? "Red dwarf" :
         currentSystem === "trappist" ? "Ultracool red dwarf" :
-        "Cool red dwarf"],
+        currentSystem === "cancri" ? "G-type main-sequence star" : "Cool red dwarf"],
       ["TEMPERATURE", star.temperature || "Unknown"],
       ["MASS", star.mass ? `${star.mass} solar masses` : "Unknown"],
       ["RADIUS", star.radius ? `${star.radius} solar radii` : "Unknown"],
@@ -861,7 +863,8 @@ function buildSystemSelector() {
     solar: "☀ Solar System",
     proxima: "🔴 Proxima",
     trappist: "✦ TRAPPIST-1",
-    kepler: "✧ Kepler-186"
+    kepler: "✧ Kepler-186",
+    cancri: "✦ 55 Cancri"
   }).forEach(([key, label]) => {
     const button = document.createElement("button");
     button.textContent = label;
@@ -949,7 +952,7 @@ function updatePhysicsLabels() {
   safeText("massValue", `${massMultiplier.toFixed(2)}×`);
   safeText("gravityValue", `${gravityMultiplier.toFixed(2)}×`);
   safeText("radiusValue", `${radiusMultiplier.toFixed(0)}×`);
-  safeText("speedLabel", `${speed.toFixed(1)}×`);
+  safeText("speedLabel", `${speed.toFixed(2)}×`);
 
   const strength = massMultiplier * gravityMultiplier;
 
@@ -1029,6 +1032,8 @@ function buildSystem(key) {
   currentSystem = key;
   selected = "star";
   elapsed = 0;
+  speed = key === "solar" ? 1 : 0.08;
+  if ($("speed")) $("speed").value = speed;
 
   activePlanets = data.planets;
   planetMeshes = {};
@@ -1179,25 +1184,66 @@ if ($("focusSystem")) {
 // PLANET CLICK
 // ======================================================
 
-// Select only after a tap/click. A drag over a planet must remain a camera drag.
+// Direct manipulation: drag a planet to place it elsewhere in its system.
 let pressOrigin = null;
-renderer.domElement.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
-  pressOrigin = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
-});
-renderer.domElement.addEventListener("pointerup", event => {
-  if (!pressOrigin || pressOrigin.pointerId !== event.pointerId) return;
-  const moved = Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y);
-  pressOrigin = null;
-  if (moved > 9) return;
+let grabbedBody = null;
+const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+const dragPoint = new THREE.Vector3();
+function setPointerFromEvent(event) {
   const rect = renderer.domElement.getBoundingClientRect();
   pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
   pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
+}
+renderer.domElement.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  pressOrigin = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+  setPointerFromEvent(event);
+  const hits = raycaster.intersectObjects(Object.values(planetMeshes), false);
+  if (!hits.length) return;
+  const id = hits[0].object.userData.planetId;
+  grabbedBody = physics?.planets.find(body => body.id === id) || null;
+  if (grabbedBody) {
+    controls.enabled = false;
+    selectPlanet(id);
+    renderer.domElement.style.cursor = "grabbing";
+    renderer.domElement.setPointerCapture?.(event.pointerId);
+  }
+});
+renderer.domElement.addEventListener("pointermove", event => {
+  if (!grabbedBody) return;
+  setPointerFromEvent(event);
+  if (raycaster.ray.intersectPlane(dragPlane, dragPoint)) {
+    grabbedBody.position = [dragPoint.x / displayScale, dragPoint.y / displayScale, dragPoint.z / displayScale];
+    grabbedBody.velocity = [0, 0, 0];
+  }
+});
+function releaseGrab() {
+  if (grabbedBody) {
+    const r = Math.hypot(...grabbedBody.position);
+    const v = Math.sqrt(4 * Math.PI * Math.PI * physics.strength / Math.max(r, 0.001));
+    const x = grabbedBody.position[0], z = grabbedBody.position[2];
+    const length = Math.max(0.0001, Math.hypot(x, z));
+    grabbedBody.velocity = [-z / length * v, 0, x / length * v];
+    grabbedBody.initialPosition = [...grabbedBody.position];
+    grabbedBody.initialVelocity = [...grabbedBody.velocity];
+  }
+  grabbedBody = null;
+  controls.enabled = true;
+  renderer.domElement.style.cursor = "grab";
+  pressOrigin = null;
+}
+renderer.domElement.addEventListener("pointerup", event => {
+  if (grabbedBody) { releaseGrab(); return; }
+  if (!pressOrigin || pressOrigin.pointerId !== event.pointerId) return;
+  const moved = Math.hypot(event.clientX - pressOrigin.x, event.clientY - pressOrigin.y);
+  pressOrigin = null;
+  if (moved > 9) return;
+  setPointerFromEvent(event);
   const hits = raycaster.intersectObjects(Object.values(planetMeshes), false);
   if (hits.length) selectPlanet(hits[0].object.userData.planetId);
 });
-renderer.domElement.addEventListener("pointercancel", () => { pressOrigin = null; });
+renderer.domElement.addEventListener("pointercancel", releaseGrab);
 
 // ======================================================
 // BACKGROUND STARS
@@ -1351,7 +1397,7 @@ function animate() {
     }
 
     if ($("elapsed")) {
-      $("elapsed").textContent = `${physics?.elapsed.toFixed(2) || "0.00"} simulated years`;
+      $("elapsed").textContent = `${physics?.elapsed.toFixed(3) || "0.000"} simulated years`;
     }
   }
 
