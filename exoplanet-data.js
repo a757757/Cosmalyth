@@ -208,14 +208,12 @@ export const exoplanetSystems = {
     id:"kepler90", name:"Kepler-90", subtitle:"An eight-planet system with a remarkably compact architecture", distance:"About 2,840 light-years",
     star:{name:"Kepler-90",mass:1.2,radius:1.2,color:0xffd29a,size:2.5,temperature:"About 6,100 K"},
     planets:[["b",0.074,7.0,1.3],["c",0.089,8.7,1.2],["i",0.107,14.4,1.3],["d",0.32,59.7,2.1],["e",0.42,91.9,1.9],["f",0.48,124.9,2.0],["g",0.71,210.6,2.5],["h",1.01,331.6,2.7]].map(([n,a,p,r])=>({id:"kepler90-"+n,name:"Kepler-90 "+n,type:"CONFIRMED EXOPLANET",distance:a,period:p,size:0.18+r*0.045,color:0x9b8f84,inclination:0,diameter:"Radius estimated from transit observations",mass:"Not precisely known",gravity:"Unknown",temperature:"Model-dependent",atmosphere:"Unknown",moons:"Unknown",rings:"Unknown",rotation:"Unknown",intro:"One of eight known planets orbiting Kepler-90.",description:"Kepler-90 is notable for having eight confirmed planets, the same number as the Solar System. The system was identified using NASA Kepler transit data. The orbital display is compressed and planet surfaces are artistic representations.",fact:"Kepler-90 was the first known exoplanet system found to contain eight planets.",history:"NASA announced the eighth planet in 2017 using machine-learning analysis of Kepler data.",moonsText:"No moons confirmed."}))
-    ],
     note:"Eight confirmed planets. Distances and sizes are adapted for visualization; surfaces are not observed photographs."
   },
   hd10180: {
     id:"hd10180",name:"HD 10180",subtitle:"A rich planetary system around a Sun-like star",distance:"About 127 light-years",
     star:{name:"HD 10180",mass:1.06,radius:1.2,color:0xffd19a,size:2.4,temperature:"About 5,900 K"},
     planets:[["b",0.022,1.18],["c",0.064,5.76],["d",0.129,16.4],["e",0.270,49.7],["f",0.492,122.8],["g",1.42,604]].map(([n,a,p])=>({id:"hd10180-"+n,name:"HD 10180 "+n,type:"REPORTED PLANET",distance:a,period:p,size:0.22,color:0x8d9c9c,inclination:0,diameter:"Not directly imaged",mass:"Minimum mass measured by radial velocity",gravity:"Unknown",temperature:"Model-dependent",atmosphere:"Unknown",moons:"Unknown",rings:"Unknown",rotation:"Unknown",intro:"A reported planet in the HD 10180 system.",description:"HD 10180 is a nearby Sun-like star with a complex set of low-mass planets detected mainly through the radial-velocity method. The status of some additional signals has varied between studies; this simplified display shows six reported planets and does not imply every signal is equally secure.",fact:"The system is studied using tiny shifts in the star's spectrum caused by orbiting planets.",history:"Detected with high-precision HARPS radial-velocity observations.",moonsText:"No moons confirmed."}))
-    ],
     note:"HD 10180 has a complex discovery history. This educational model shows six reported planets; planet status and parameters should be checked against current catalogues."
   },
   lhs1140: {
